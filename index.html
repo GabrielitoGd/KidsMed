@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Agrega esto dentro del <head> de tu index.html -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0056b9">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KidsMed PWA - Control de Medicamentos</title>
+    <style>
+        :root {
+            --primary-color: #0056b9;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-sec: #666666;
+            --accent-red: #e57373;
+            --accent-green: #4caf50;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--card-bg);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 92vh;
+            position: relative;
+        }
+
+        header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            background-color: var(--primary-color);
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logo-text h1 {
+            margin: 0;
+            font-size: 16px;
+            color: var(--text-main);
+        }
+
+        .logo-text p {
+            margin: 0;
+            font-size: 11px;
+            color: var(--text-sec);
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: #f0f2f5;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--bg-color);
+        }
+
+        .section-title {
+            font-size: 15px;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .title-badge {
+            font-size: 11px;
+            color: var(--primary-color);
+            background-color: #e3f2fd;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .card-time {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .card-status {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 10px;
+            background-color: #fff3e0;
+            color: #f57c00;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .card-status.tomada { background-color: #e8f5e9; color: var(--accent-green); }
+        .card-status.omitida { background-color: #ffebee; color: var(--accent-red); }
+
+        .card-patient {
+            font-size: 12px;
+            color: var(--text-sec);
+            margin-top: 4px;
+        }
+
+        .card-med {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-top: 6px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-toma {
+            flex: 1;
+            border: none;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-tomada { background-color: #e8f5e9; color: var(--accent-green); }
+        .btn-omitida { background-color: #ffebee; color: var(--accent-red); }
+
+        .section-title.pacientes { margin-top: 25px; }
+
+        .paciente-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #eee;
+        }
+
+        .paciente-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .paciente-nombre { font-size: 13px; font-weight: 600; }
+        .paciente-detalle { font-size: 11px; color: var(--text-sec); }
+        
+        .paciente-acciones-derecha {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-eliminar-paciente {
+            background: #ffebee;
+            color: var(--accent-red);
+            border: none;
+            border-radius: 4px;
+            padding: 5px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-eliminar-paciente:hover {
+            background: #ffcdd2;
+        }
+
+        .arrow { color: var(--primary-color); font-size: 11px; cursor: pointer; font-weight: 600; }
+
+        .btn-floating {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 380px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .modal-content h2 { margin-top: 0; color: var(--primary-color); font-size: 16px; }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 11px; color: var(--text-sec); margin-bottom: 4px; font-weight: 600; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 13px;
+        }
+
+        .color-selector {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        .color-dot {
+            width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;
+        }
+        .color-dot.selected { border-color: #333; transform: scale(1.1); }
+
+        .preview-box {
+            background: #f8f9fa;
+            border: 1px dashed #ccc;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--text-sec);
+            margin-top: 10px;
+        }
+
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+        .btn-modal { padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 11px; border: none; font-weight: 600; }
+        .btn-cancel { background-color: #eee; color: var(--text-main); }
+        .btn-save { background-color: var(--primary-color); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="header-logo">
+            <div class="logo-icon">+</div>
+            <div class="logo-text">
+                <h1>KidsMed PWA</h1>
+                <p>Control de Medicamentos</p>
+            </div>
+        </div>
+        <div class="header-icons">
+            <button class="icon-btn" onclick="probarSonidoAlarma()" title="Probar Alarma Sonora">🔊</button>
+            <button class="icon-btn" onclick="solicitarPermisoNotif()" title="Activar Notificaciones">🔔</button>
+        </div>
+    </header>
+
+    <div class="content">
+        <div class="section-title">
+            Cronograma de Tomas
+            <span id="totalTomas" class="title-badge">0 pendientes</span>
+        </div>
+        <div id="tomasList">
+            <p style="font-size:12px; color: #999; text-align: center; margin-top: 20px;">No hay tratamientos activos.</p>
+        </div>
+
+        <div class="section-title pacientes">Hijos / Pacientes</div>
+        <div id="pacientesList"></div>
+
+        <div style="height: 70px;"></div>
+    </div>
+
+    <button class="btn-floating" onclick="abrirModalPaciente()">
+        <span>+</span> Agregar Hijo/a
+    </button>
+</div>
+
+<!-- Modal Paciente -->
+<div id="modalPaciente" class="modal">
+    <div class="modal-content">
+        <h2>Registrar Hijo/a</h2>
+        <div class="form-group">
+            <label>Nombre del Niño/a</label>
+            <input type="text" id="nombrePaciente" placeholder="Ej. Mateo">
+        </div>
+        <div class="form-group">
+            <label>Color Distintivo</label>
+            <div class="color-selector" id="colorSelector">
+                <div class="color-dot selected" style="background: #0056b9;" data-color="#0056b9"></div>
+                <div class="color-dot" style="background: #e91e63;" data-color="#e91e63"></div>
+                <div class="color-dot" style="background: #9c27b0;" data-color="#9c27b0"></div>
+                <div class="color-dot" style="background: #4caf50;" data-color="#4caf50"></div>
+                <div class="color-dot" style="background: #ff9800;" data-color="#ff9800"></div>
+            </div>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn-modal btn-cancel" onclick="cerrarModalPaciente()">Cancelar</button>
+            <button class="btn-modal btn-save" onclick="guardarPaciente()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tratamiento -->
+<div id="modalTratamiento" class="modal">
+    <div class="modal-content">
+        <h2>Nuevo Tratamiento: <span id="pacienteNombreTitulo"></span></h2>
+        <input type="hidden" id="pacienteIdActual">
+        
+        <div class="form-group">
+            <label>Nombre del Remedio</label>
+            <input type="text" id="nombreRemedio" placeholder="Ej. Ibuprofeno 4%" oninput="actualizarPrecalculo()">
+        </div>
+        <div class="form-group">
+            <label>Dosis (ej. 5 ml / 1 pastilla)</label>
+            <input type="text" id="cantidadDosis" placeholder="Ej. 5 ml">
+        </div>
+        <div class="form-group" style="display: flex; gap: 8px;">
+            <div style="flex:1;">
+                <label>Cada cuántas horas?</label>
+                <input type="number" id="frecuenciaHoras" placeholder="8" oninput="actualizarPrecalculo()">
+            </div>
+            <div style="flex:1;">
+                <label>Por cuántos días?</label>
+                <input type="number" id="duracionDias" placeholder="5" oninput="actualizarPrecalculo()">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Fecha y Hora de la PRIMERA toma</label>
+            <input type="datetime-local" id="fechaInicio" onchange="actualizarPrecalculo()">
+        </div>
+
+        <div class="preview-box" id="precalculoBox">
+            Calculando plan de tomas...
+        </div>
+
+        <div class="modal-buttons">
+            <button class="btn-modal btn-cancel" onclick="cerrarModalTratamiento()">Cancelar</button>
+            <button class="btn-modal btn-save" onclick="guardarTratamiento()">Guardar Tratamiento</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let pacientes = JSON.parse(localStorage.getItem('kidsmed_paz')) || [];
+let tratamientos = JSON.parse(localStorage.getItem('kidsmed_trats')) || [];
+let colorSeleccionado = '#0056b9';
+
+// Inicializar selectores de color
+document.querySelectorAll('.color-dot').forEach(dot => {
+    dot.onclick = (e) => {
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+        e.target.classList.add('selected');
+        colorSeleccionado = e.target.dataset.color;
+    };
+});
+
+actualizarInterfaz();
+setInterval(verificadorAlarmasEnVivo, 15000); // Revisar alarmas cada 15 segundos
+
+function actualizarInterfaz() {
+    renderizarPacientes();
+    generarYRenderizarTomas();
+}
+
+function renderizarPacientes() {
+    const lista = document.getElementById('pacientesList');
+    lista.innerHTML = '';
+
+    if (pacientes.length === 0) {
+        lista.innerHTML = '<p style="font-size:11px; color: #999; text-align: center;">No hay pacientes registrados.</p>';
+        return;
+    }
+
+    pacientes.forEach(p => {
+        const trats = tratamientos.filter(t => t.pacienteId === p.id);
+        const item = document.createElement('div');
+        item.className = 'paciente-item';
+        
+        item.innerHTML = `
+            <div class="paciente-info" onclick="abrirModalTratamiento(${p.id}, '${p.nombre}')">
+                <div class="avatar" style="background-color: ${p.color || '#0056b9'}">${p.nombre.charAt(0).toUpperCase()}</div>
+                <div>
+                    <div class="paciente-nombre">${p.nombre}</div>
+                    <div class="paciente-detalle">${trats.length} tratamientos activos</div>
+                </div>
+            </div>
+            <div class="paciente-acciones-derecha">
+                <span class="arrow" onclick="abrirModalTratamiento(${p.id}, '${p.nombre}')">+ Remedio</span>
+                <button class="btn-eliminar-paciente" onclick="eliminarPaciente(${p.id})" title="Eliminar Paciente">🗑️</button>
+            </div>
+        `;
+        lista.appendChild(item);
+    });
+}
+
+function eliminarPaciente(idPaciente) {
+    const paciente = pacientes.find(p => p.id === idPaciente);
+    if (!paciente) return;
+
+    if (confirm(`¿Estás seguro de eliminar a ${paciente.nombre} y todos sus tratamientos asociados?`)) {
+        // Filtrar para quitar al paciente
+        pacientes = pacientes.filter(p => p.id !== idPaciente);
+        // Filtrar para quitar los tratamientos de este paciente
+        tratamientos = tratamientos.filter(t => t.pacienteId !== idPaciente);
+
+        // Guardar cambios en el almacenamiento local
+        localStorage.setItem('kidsmed_paz', JSON.stringify(pacientes));
+        localStorage.setItem('kidsmed_trats', JSON.stringify(tratamientos));
+
+        actualizarInterfaz();
+    }
+}
+
+function calcularTomasDeTratamiento(t) {
+    let tomas = [];
+    let inicioMs = new Date(t.fechaInicio).getTime();
+    let frecuenciaMs = t.frecuenciaHoras * 3600 * 1000;
+    let totalTomas = Math.round((t.duracionDias * 24) / t.frecuenciaHoras);
+
+    for (let i = 0; i < totalTomas; i++) {
+        let tiempoTomaMs = inicioMs + (i * frecuenciaMs);
+        tomas.push({
+            idUnico: `${t.id}_${i}`,
+            tratamientoId: t.id,
+            tomaIndex: i,
+            tomaNumero: i + 1,
+            totalTomas: totalTomas,
+            tiempoMs: tiempoTomaMs,
+            fechaHora: new Date(tiempoTomaMs),
+            estado: t.estadosTomas && t.estadosTomas[i] ? t.estadosTomas[i] : 'Pendiente'
+        });
+    }
+    return tomas;
+}
+
+function generarYRenderizarTomas() {
+    const contenedor = document.getElementById('tomasList');
+    contenedor.innerHTML = '';
+
+    let todasLasTomas = [];
+    tratamientos.forEach(t => {
+        const paciente = pacientes.find(p => p.id === t.pacienteId);
+        if (!paciente) return;
+        let calculadas = calcularTomasDeTratamiento(t);
+        calculadas.forEach(tk => {
+            todasLasTomas.push({ ...tk, pacienteNombre: paciente.nombre, pacienteColor: paciente.color, remedio: t.nombreRemedio, dosis: t.cantidadDosis });
+        });
+    });
+
+    todasLasTomas.sort((a, b) => a.tiempoMs - b.tiempoMs);
+    const pendientes = todasLasTomas.filter(t => t.estado === 'Pendiente');
+    document.getElementById('totalTomas').innerText = `${pendientes.length} pendientes`;
+
+    if (todasLasTomas.length === 0) {
+        contenedor.innerHTML = '<p style="font-size:12px; color: #999; text-align: center; margin-top: 20px;">No hay tomas programadas.</p>';
+        return;
+    }
+
+    todasLasTomas.forEach(toma => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        
+        const fechaFormateada = toma.fechaHora.toLocaleString('es-ES', { 
+            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' 
+        });
+
+        card.innerHTML = `
+            <div class="card-time">📅 ${fechaFormateada}</div>
+            <div class="card-status ${toma.estado.toLowerCase()}">${toma.estado}</div>
+            <div class="card-patient">Paciente: <strong style="color: ${toma.pacienteColor}">${toma.pacienteNombre}</strong></div>
+            <div class="card-med">💊 ${toma.remedio} (${toma.dosis}) - Toma ${toma.tomaNumero}/${toma.totalTomas}</div>
+            <div class="card-actions">
+                <button class="btn-toma btn-tomada" onclick="cambiarEstado(${toma.tratamientoId}, ${toma.tomaIndex}, 'Tomada')">✓ Tomada</button>
+                <button class="btn-toma btn-omitida" onclick="cambiarEstado(${toma.tratamientoId}, ${toma.tomaIndex}, 'Omitida')">✗ Omitida</button>
+            </div>
+        `;
+        contenedor.appendChild(card);
+    });
+}
+
+function cambiarEstado(tratamientoId, indice, nuevoEstado) {
+    let trat = tratamientos.find(t => t.id == tratamientoId);
+    if (trat) {
+        if (!trat.estadosTomas) trat.estadosTomas = {};
+        trat.estadosTomas[indice] = nuevoEstado;
+        localStorage.setItem('kidsmed_trats', JSON.stringify(tratamientos));
+        actualizarInterfaz();
+    }
+}
+
+// --- AUDIO WEB API ALARMAS ---
+function probarSonidoAlarma() {
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // Nota D5
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start();
+        setTimeout(() => { osc.stop(); audioCtx.close(); }, 600);
+    } catch(e) {
+        console.log("Audio no soportado automáticamente", e);
+    }
+}
+
+function verificadorAlarmasEnVivo() {
+    const ahoraMs = new Date().getTime();
+    tratamientos.forEach(t => {
+        let tomas = calcularTomasDeTratamiento(t);
+        tomas.forEach(tk => {
+            if (tk.estado === 'Pendiente' && Math.abs(ahoraMs - tk.tiempoMs) < 120000) {
+                const paciente = pacientes.find(p => p.id === t.pacienteId);
+                probarSonidoAlarma();
+                if (Notification.permission === "granted") {
+                    new Notification("¡Hora de medicina!", {
+                        body: `Dar ${t.nombreRemedio} (${t.cantidadDosis}) a ${paciente ? paciente.nombre : 'Paciente'}`,
+                        icon: ""
+                    });
+                }
+            }
+        });
+    });
+}
+
+function solicitarPermisoNotif() {
+    if ("Notification" in window) {
+        Notification.requestPermission().then(permission => {
+            if (permission === "granted") alert("¡Notificaciones activadas correctamente!");
+        });
+    }
+}
+
+// --- MODALES Y PRE-CÁLCULO ---
+function abrirModalPaciente() {
+    document.getElementById('nombrePaciente').value = '';
+    document.getElementById('modalPaciente').style.display = 'flex';
+}
+function cerrarModalPaciente() { document.getElementById('modalPaciente').style.display = 'none'; }
+
+function guardarPaciente() {
+    const nombre = document.getElementById('nombrePaciente').value;
+    if (!nombre) return alert('Ingrese un nombre');
+    pacientes.push({ id: Date.now(), nombre, color: colorSeleccionado });
+    localStorage.setItem('kidsmed_paz', JSON.stringify(pacientes));
+    cerrarModalPaciente();
+    actualizarInterfaz();
+}
+
+function abrirModalTratamiento(pacienteId, nombrePaciente) {
+    document.getElementById('pacienteIdActual').value = pacienteId;
+    document.getElementById('pacienteNombreTitulo').innerText = nombrePaciente;
+    document.getElementById('nombreRemedio').value = '';
+    document.getElementById('cantidadDosis').value = '';
+    document.getElementById('frecuenciaHoras').value = '';
+    document.getElementById('duracionDias').value = '';
+    
+    const ahora = new Date();
+    ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+    document.getElementById('fechaInicio').value = ahora.toISOString().slice(0,16);
+
+    actualizarPrecalculo();
+    document.getElementById('modalTratamiento').style.display = 'flex';
+}
+function cerrarModalTratamiento() { document.getElementById('modalTratamiento').style.display = 'none'; }
+
+function actualizarPrecalculo() {
+    const freq = parseInt(document.getElementById('frecuenciaHoras').value);
+    const dias = parseInt(document.getElementById('duracionDias').value);
+    const inicioStr = document.getElementById('fechaInicio').value;
+    const box = document.getElementById('precalculoBox');
+
+    if (!freq || !dias || !inicioStr || freq <= 0 || dias <= 0) {
+        box.innerHTML = '⚡ Complete frecuencia y duración para ver el cálculo automático.';
+        return;
+    }
+
+    let totalTomas = Math.round((dias * 24) / freq);
+    let inicioMs = new Date(inicioStr).getTime();
+    let ultimaMs = inicioMs + ((totalTomas - 1) * freq * 3600 * 1000);
+    let ultimaFecha = new Date(ultimaMs).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+    box.innerHTML = `📊 <strong>Cálculo Automático:</strong> Se programarán <b>${totalTomas} tomas</b> en total. La última toma estimada será el <b>${ultimaFecha}</b>.`;
+}
+
+function guardarTratamiento() {
+    const pacienteId = document.getElementById('pacienteIdActual').value;
+    const nombreRemedio = document.getElementById('nombreRemedio').value;
+    const cantidadDosis = document.getElementById('cantidadDosis').value;
+    const frecuenciaHoras = parseInt(document.getElementById('frecuenciaHoras').value);
+    const duracionDias = parseInt(document.getElementById('duracionDias').value);
+    const fechaInicio = document.getElementById('fechaInicio').value;
+
+    if (!nombreRemedio || !cantidadDosis || !frecuenciaHoras || !duracionDias || !fechaInicio) {
+        return alert('Complete todos los campos.');
+    }
+
+    tratamientos.push({
+        id: Date.now(),
+        pacienteId: Number(pacienteId),
+        nombreRemedio,
+        cantidadDosis,
+        frecuenciaHoras,
+        duracionDias,
+        fechaInicio,
+        estadosTomas: {}
+    });
+
+    localStorage.setItem('kidsmed_trats', JSON.stringify(tratamientos));
+    cerrarModalTratamiento();
+    actualizarInterfaz();
+}
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker registrado con éxito:', reg.scope))
+        .catch(err => console.log('Error al registrar Service Worker:', err));
+    });
+  }
+</script>
+</body>
+</html>
